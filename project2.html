@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeDrop | Blood Donation Working Model</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+    body{background:#f4f6f8;color:#333}
+    header{background:#c62828;color:#fff;padding:20px;display:flex;justify-content:space-between;align-items:center}
+    header h1{font-size:26px}
+    nav a{color:#fff;margin-left:15px;text-decoration:none;font-weight:500}
+    nav a:hover{text-decoration:underline}
+
+    section{padding:40px;max-width:1100px;margin:auto}
+    h2{text-align:center;color:#c62828;margin-bottom:25px}
+
+    .card{background:#fff;padding:25px;border-radius:10px;box-shadow:0 6px 15px rgba(0,0,0,0.1);margin-bottom:30px}
+
+    form{display:grid;gap:15px}
+    input,select,button{padding:12px;border-radius:6px;border:1px solid #ccc;font-size:15px}
+    button{background:#c62828;color:#fff;border:none;cursor:pointer}
+    button:hover{background:#a61c1c}
+
+    table{width:100%;border-collapse:collapse;margin-top:20px}
+    table,th,td{border:1px solid #ccc}
+    th,td{padding:10px;text-align:center}
+    th{background:#f2f2f2}
+
+    footer{background:#333;color:#fff;text-align:center;padding:15px}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>LifeDrop</h1>
+  <nav>
+    <a href="#register">Register</a>
+    <a href="#search">Search</a>
+  </nav>
+</header>
+
+<section id="register">
+  <h2>Donor Registration</h2>
+  <div class="card">
+    <form id="donorForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <input type="number" id="age" placeholder="Age" min="18" max="65" required>
+      <select id="blood" required>
+        <option value="">Select Blood Group</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>O+</option><option>O-</option>
+        <option>AB+</option><option>AB-</option>
+      </select>
+      <input type="text" id="city" placeholder="City" required>
+      <input type="tel" id="phone" placeholder="Phone Number" required>
+      <button type="submit">Register Donor</button>
+    </form>
+  </div>
+</section>
+
+<section id="search">
+  <h2>Search Blood Donors</h2>
+  <div class="card">
+    <select id="searchBlood">
+      <option value="">Select Blood Group</option>
+      <option>A+</option><option>A-</option>
+      <option>B+</option><option>B-</option>
+      <option>O+</option><option>O-</option>
+      <option>AB+</option><option>AB-</option>
+    </select>
+    <button onclick="searchDonors()">Search</button>
+
+    <table id="resultTable" style="display:none">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Blood Group</th>
+          <th>City</th>
+          <th>Phone</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 LifeDrop Blood Donation | Working Model</p>
+</footer>
+
+<script>
+  const form = document.getElementById('donorForm');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const donor = {
+      name: name.value,
+      age: age.value,
+      blood: blood.value,
+      city: city.value,
+      phone: phone.value
+    };
+
+    let donors = JSON.parse(localStorage.getItem('donors')) || [];
+    donors.push(donor);
+    localStorage.setItem('donors', JSON.stringify(donors));
+
+    alert('Donor Registered Successfully!');
+    form.reset();
+  });
+
+  function searchDonors(){
+    const bg = document.getElementById('searchBlood').value;
+    const donors = JSON.parse(localStorage.getItem('donors')) || [];
+    const table = document.getElementById('resultTable');
+    const tbody = table.querySelector('tbody');
+    tbody.innerHTML = '';
+
+    const filtered = donors.filter(d => d.blood === bg);
+
+    if(filtered.length === 0){
+      alert('No donors found');
+      table.style.display = 'none';
+      return;
+    }
+
+    filtered.forEach(d => {
+      const row = `<tr>
+        <td>${d.name}</td>
+        <td>${d.age}</td>
+        <td>${d.blood}</td>
+        <td>${d.city}</td>
+        <td>${d.phone}</td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+
+    table.style.display = 'table';
+  }
+</script>
+
+</body>
+</html>
